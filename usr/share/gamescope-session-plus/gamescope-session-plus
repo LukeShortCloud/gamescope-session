@@ -50,6 +50,16 @@ export mesa_glthread=true
 # Reported better framelimiting with this enabled
 export ENABLE_GAMESCOPE_WSI=1
 
+# Fix freezing issues for VKD3D (DirectX 12) games on NVIDIA.
+# This issue only affects NVIDIA driver version 555.58 and newer which have explicit sync support.
+# https://github.com/ValveSoftware/gamescope/issues/1626
+if lsmod | grep -q nvidia; then
+	nvidia_driver_version_major=$(modinfo nvidia | grep ^version: | awk '{print $2}' | cut -d. -f1)
+	if (( nvidia_driver_version_major >= 555 )); then
+		export VKD3D_DISABLE_EXTENSIONS=VK_KHR_present_wait
+	fi
+fi
+
 # Force Qt applications to run under xwayland
 export QT_QPA_PLATFORM=xcb
 
