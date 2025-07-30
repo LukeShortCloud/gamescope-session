@@ -323,8 +323,12 @@ if [ -n "$STEAMCMD" ]; then
 	CLIENTCMD=$STEAMCMD
 fi
 
-# Start client application with switcheroo to ensure it's on the correct GPU
-switcherooctl launch $CLIENTCMD
+if command -v switcherooctl >/dev/null; then
+        # Start client application with switcheroo to ensure it's on the correct GPU
+	switcherooctl launch $CLIENTCMD
+else
+	$CLIENTCMD
+fi
 
 if [[ "$SECONDS" -lt "$short_session_duration" ]]; then
 	echo "${CLIENT} failed" >>"$short_session_tracker_file"
